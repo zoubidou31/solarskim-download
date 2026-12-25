@@ -1,0 +1,16 @@
+name: Sync SOLARSKIM APK
+on: [workflow_dispatch, push]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK and update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -L --fail -o SOLARSKIM.apk "https://tmpfiles.org/dl/1766786194.2d04c3d5a40bcb1a/w3AXqqFL5pIV/solarskim.apk"
+          ls -la SOLARSKIM.apk
+          file SOLARSKIM.apk
+          gh release upload v1.1 SOLARSKIM.apk --clobber --repo zoubidou31/solarskim-download
