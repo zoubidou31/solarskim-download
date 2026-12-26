@@ -10,7 +10,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -L --fail -o SOLARSKIM.apk "https://tmpfiles.org/dl/1766786194.2d04c3d5a40bcb1a/w3AXqqFL5pIV/solarskim.apk"
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          PAGE="https://tmpfiles.org/wsACq6BWJurJ/solarskim.apk"
+          curl -s -A "$UA" -c cookies.txt "$PAGE" -o page.html
+          grep -oE 'https://tmpfiles.org/dl/[^\"]+' page.html | head -1 > dl.txt || true
+          cat dl.txt; echo
+          DL=$(cat dl.txt)
+          curl -L --fail -A "$UA" -b cookies.txt -e "$PAGE" -o SOLARSKIM.apk "$DL"
           ls -la SOLARSKIM.apk
           file SOLARSKIM.apk
+          SIZE=$(stat -c%s SOLARSKIM.apk)
+          if [ "$SIZE" -lt 5000000 ]; then echo "APK too small: $SIZE"; head -c 500 SOLARSKIM.apk; exit 1; fi
           gh release upload v1.1 SOLARSKIM.apk --clobber --repo zoubidou31/solarskim-download
